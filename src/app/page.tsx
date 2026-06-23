@@ -140,7 +140,7 @@ export default function Home() {
             </div>
             <div className="flex-1 text-left">
               <p className="text-sm font-semibold text-white">Analyse IA de la scène</p>
-              <p className="text-xs text-zinc-500">Décris ou photo ta scène → Gemini recommande</p>
+              <p className="text-xs text-zinc-500">Décris ou photo ta scène → DeepSeek recommande</p>
             </div>
             {showAI ? (
               <ChevronUp size={16} className="text-zinc-500" />

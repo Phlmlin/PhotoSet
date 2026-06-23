@@ -6,7 +6,7 @@ Une app web mobile-first PWA pour les photographes qui veulent les meilleurs ré
 
 - **Frontend**: Next.js 15 App Router + TypeScript + Tailwind CSS 4
 - **Backend**: Supabase (Auth + Database + RLS)
-- **AI**: Google Gemini Vision API
+- **AI**: DeepSeek API (deepseek-chat + deepseek-vl2 vision)
 - **Icons**: Lucide React
 - **Deploy**: Vercel
 
@@ -37,7 +37,7 @@ Copiez `.env.local.example` en `.env.local` et renseignez vos clés :
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-GEMINI_API_KEY=your-gemini-key
+DEEPSEEK_API_KEY=your_deepseek_key
 ```
 
 ## Développement

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
 
 export async function POST(request: NextRequest) {
   try {
@@ -8,96 +8,120 @@ export async function POST(request: NextRequest) {
     const description = formData.get('description') as string;
     const imageFile = formData.get('image') as File | null;
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey || apiKey === 'your_gemini_api_key_here') {
+    const apiKey = process.env.DEEPSEEK_API_KEY;
+    if (!apiKey || apiKey === 'your_deepseek_api_key_here') {
       return NextResponse.json(
-        { error: 'Gemini API key not configured. Please add GEMINI_API_KEY to .env.local' },
+        { error: 'DeepSeek API key non configurée. Ajoutez DEEPSEEK_API_KEY dans .env.local' },
         { status: 503 }
       );
     }
 
-    // Build parts array
-    const parts: object[] = [
-      {
-        text: buildPrompt(description),
-      },
+    // Build the user message content
+    const userContent: object[] = [
+      { type: 'text', text: buildPrompt(description) },
     ];
 
-    // Add image if provided
+    // Add image if provided (DeepSeek VL2 supports base64 images)
     if (imageFile) {
       const bytes = await imageFile.arrayBuffer();
       const base64 = Buffer.from(bytes).toString('base64');
-      parts.push({
-        inlineData: {
-          mimeType: imageFile.type,
-          data: base64,
+      userContent.push({
+        type: 'image_url',
+        image_url: {
+          url: `data:${imageFile.type};base64,${base64}`,
         },
       });
     }
 
+    // Choose model: deepseek-chat (text only) or deepseek-vl2 (vision)
+    const model = imageFile ? 'deepseek-vl2' : 'deepseek-chat';
+
     const payload = {
-      contents: [{ role: 'user', parts }],
-      generationConfig: {
-        temperature: 0.3,
-        maxOutputTokens: 1024,
-        responseMimeType: 'application/json',
-      },
+      model,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You are an expert professional photography instructor. You analyze scenes and recommend optimal camera settings. Always respond with valid JSON only, no markdown code blocks.',
+        },
+        {
+          role: 'user',
+          content: imageFile ? userContent : userContent[0],
+        },
+      ],
+      temperature: 0.3,
+      max_tokens: 1024,
+      response_format: { type: 'json_object' },
     };
 
-    const response = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
+    const response = await fetch(DEEPSEEK_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
       const error = await response.text();
-      return NextResponse.json({ error: `Gemini API error: ${error}` }, { status: 500 });
+      return NextResponse.json(
+        { error: `DeepSeek API error: ${error}` },
+        { status: 500 }
+      );
     }
 
     const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const text = data.choices?.[0]?.message?.content;
 
     if (!text) {
-      return NextResponse.json({ error: 'No response from Gemini' }, { status: 500 });
+      return NextResponse.json({ error: 'Pas de réponse de DeepSeek' }, { status: 500 });
     }
 
     try {
       const parsed = JSON.parse(text);
       return NextResponse.json(parsed);
     } catch {
-      return NextResponse.json({ error: 'Failed to parse Gemini response', raw: text }, { status: 500 });
+      // Try to extract JSON from text if model added extra text
+      const match = text.match(/\{[\s\S]*\}/);
+      if (match) {
+        return NextResponse.json(JSON.parse(match[0]));
+      }
+      return NextResponse.json(
+        { error: 'Impossible de parser la réponse DeepSeek', raw: text },
+        { status: 500 }
+      );
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
+    const message = error instanceof Error ? error.message : 'Erreur inconnue';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
 function buildPrompt(description: string): string {
-  return `You are an expert photography instructor. Analyze this scene description and/or image and recommend optimal camera settings.
+  return `Tu es un expert en photographie professionnelle. Analyse cette scène et recommande les réglages optimaux pour un appareil photo.
 
-Scene: "${description}"
+Scène décrite : "${description || 'Scène générale à analyser'}"
 
-Respond with ONLY valid JSON in this exact format:
+Réponds UNIQUEMENT avec un objet JSON valide dans ce format exact :
 {
   "settings": {
     "aperture": "f/X.X",
-    "shutter_speed": "1/XXX or Xs",
-    "iso": number,
-    "mode": "M or Av or Tv or P",
-    "wb": "setting description",
-    "focus": "focus mode description"
+    "shutter_speed": "1/XXX ou Xs",
+    "iso": nombre_entier,
+    "mode": "M ou Av ou Tv ou P",
+    "wb": "description balance des blancs",
+    "focus": "mode de mise au point"
   },
-  "explanation": "Brief English explanation of why these settings",
-  "explanation_fr": "Explication courte en français de pourquoi ces réglages. Commence par 'Pour cette scène : ...'"
+  "explanation": "Brief English explanation of these settings and why",
+  "explanation_fr": "Explication courte en français. Commence par le point clé : ex. 'f/1.8 pour un bokeh créatif · 1/500 pour figer le mouvement · ISO 400 pour la lumière dorée du soir.'"
 }
 
-Rules:
-- aperture: "f/1.2" to "f/22"
-- shutter_speed: "1/4000" to "30s" 
-- iso: 50 to 51200 (integer)
-- mode: exactly "M", "Av", "Tv", or "P"
-- explanation_fr: 1-2 sentences, practical, friendly tone
-- Be specific and technical but explain the why`;
+Règles strictes :
+- aperture : entre "f/1.2" et "f/22"
+- shutter_speed : entre "1/8000" et "30s"
+- iso : entier entre 50 et 204800
+- mode : exactement "M", "Av", "Tv", ou "P"
+- explanation_fr : 1 à 2 phrases, pratique, pédagogique, tons chaleureux
+- Sois précis et technique mais explique POURQUOI ces réglages`;
 }

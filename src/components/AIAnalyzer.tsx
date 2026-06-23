@@ -47,7 +47,7 @@ export function AIAnalyzer({ onResult }: AIAnalyzerProps) {
 
       onResult({ ...data, source: 'gemini' });
     } catch (e) {
-      setError('Impossible de contacter l\'API Gemini. Vérifiez votre clé API.');
+      setError('Impossible de contacter l\'API DeepSeek. Vérifiez votre clé API.');
     } finally {
       setLoading(false);
     }
@@ -112,7 +112,7 @@ export function AIAnalyzer({ onResult }: AIAnalyzerProps) {
             </div>
             <div>
               <p className="text-sm text-zinc-300 font-medium">Ajouter une photo</p>
-              <p className="text-xs text-zinc-500">Prendre ou importer (optionnel)</p>
+              <p className="text-xs text-zinc-500">Décris ou photo ta scène → DeepSeek recommande</p>
             </div>
             <Upload size={14} className="text-zinc-600 ml-auto" />
           </>
