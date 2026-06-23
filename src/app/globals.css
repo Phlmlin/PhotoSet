@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Gold accent - camera dial color */
+    --gold: 38 75% 57%;
+    --gold-dim: 38 50% 40%;
+    /* Zinc dark surfaces */
+    --surface-0: 0 0% 4%;
+    --surface-1: 0 0% 7%;
+    --surface-2: 0 0% 10%;
+    --surface-3: 0 0% 14%;
+    /* Text */
+    --text-primary: 0 0% 95%;
+    --text-muted: 0 0% 55%;
+    --text-subtle: 0 0% 35%;
+    /* Borders */
+    --border: 0 0% 18%;
+    --border-focus: 38 75% 57%;
+    /* Status */
+    --success: 142 71% 45%;
+    --warning: 38 92% 50%;
+    --danger: 0 84% 60%;
+  }
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: hsl(var(--surface-0));
+    color: hsl(var(--text-primary));
+    min-height: 100dvh;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--surface-1));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--surface-3));
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--gold-dim));
+  }
+}
+
+/* ─── Glass card effect ─────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-gold {
+  background: rgba(212, 168, 83, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 168, 83, 0.2);
+}
+
+/* ─── Gradient text ─────────────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, #d4a853 0%, #f0c96a 50%, #d4a853 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Animated gold border ──────────────────────────────────────────────────── */
+.gold-border-animated {
+  position: relative;
+  overflow: hidden;
+}
+.gold-border-animated::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: conic-gradient(from 0deg, #d4a853, #f0c96a, #a07830, #d4a853);
+  border-radius: inherit;
+  animation: spin-slow 3s linear infinite;
+  z-index: -1;
+}
+.gold-border-animated::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: hsl(var(--surface-1));
+  border-radius: inherit;
+  z-index: -1;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Setting chip animations ───────────────────────────────────────────────── */
+@keyframes chip-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chip-enter {
+  animation: chip-enter 0.15s ease-out forwards;
+}
+
+/* ─── Result card reveal ────────────────────────────────────────────────────── */
+@keyframes result-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-reveal {
+  animation: result-reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ─── Pulse glow ────────────────────────────────────────────────────────────── */
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 168, 83, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(212, 168, 83, 0.1); }
+}
+
+.pulse-gold {
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+
+/* ─── Focus ring ─────────────────────────────────────────────────────────────── */
+.focus-gold:focus-visible {
+  outline: 2px solid hsl(var(--gold));
+  outline-offset: 2px;
+}
+
+/* ─── Field mode - Large text ───────────────────────────────────────────────── */
+.field-mode {
+  font-size: clamp(1.25rem, 5vw, 2rem);
+}
+
+.field-mode-value {
+  font-size: clamp(2rem, 10vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* ─── Loading shimmer ───────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--surface-2)) 0%,
+    hsl(var(--surface-3)) 50%,
+    hsl(var(--surface-2)) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
