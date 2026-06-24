@@ -71,7 +71,7 @@ export function Navbar() {
           )}
 
           {showUserMenu && user && (
-            <div className="absolute right-0 top-full mt-2 glass border border-zinc-800 rounded-xl shadow-2xl shadow-black/50 w-44 overflow-hidden chip-enter">
+            <div className="absolute right-0 top-full mt-2 bg-zinc-950/98 backdrop-blur-md border border-zinc-800 rounded-xl shadow-2xl shadow-black/50 w-44 overflow-hidden chip-enter">
               <div className="px-3 py-2 border-b border-zinc-800">
                 <p className="text-xs text-zinc-500">Connecté</p>
                 <p className="text-sm text-white truncate">{user.email}</p>

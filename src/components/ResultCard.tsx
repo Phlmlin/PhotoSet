@@ -311,7 +311,7 @@ export function ResultCard({
       {/* Save preset modal */}
       {showSaveModal && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-end sm:items-center justify-center p-4 backdrop-blur-sm">
-          <div className="glass border border-zinc-700 rounded-2xl p-6 w-full max-w-sm chip-enter">
+          <div className="bg-zinc-950/98 backdrop-blur-md border border-zinc-700 rounded-2xl p-6 w-full max-w-sm chip-enter">
             <h3 className="font-bold text-white mb-4">Sauvegarder le preset</h3>
             <input
               type="text"

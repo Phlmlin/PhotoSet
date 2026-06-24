@@ -82,7 +82,7 @@ export function CameraSelector({ selected, onSelect }: CameraSelectorProps) {
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 right-0 mt-2 glass border border-zinc-800 rounded-xl shadow-2xl shadow-black/50 z-50 overflow-hidden chip-enter">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-zinc-950/98 backdrop-blur-md border border-zinc-800 rounded-xl shadow-2xl shadow-black/50 z-50 overflow-hidden chip-enter">
           {/* Search */}
           <div className="p-2 border-b border-zinc-800">
             <div className="flex items-center gap-2 px-3 py-2 bg-zinc-900 rounded-lg">
